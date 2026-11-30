@@ -113,9 +113,9 @@ html[data-scene-ready="true"] .weather-controls {
   bottom: 50px;
   width: 166px;
   padding: 10px;
-  border: 1px solid #50615d;
+  border: 1px solid #625553;
   border-radius: 8px;
-  background: #22312f;
+  background: #2e2829;
   box-shadow: 0 3px 16px #101c2440;
 }
 
@@ -145,11 +145,11 @@ html[data-scene-ready="true"] .weather-controls {
 }
 
 .weather-choices button:hover {
-  background: #2c3d38;
+  background: #3a3133;
 }
 
 .weather-choices button[aria-pressed="true"] {
-  background: #344640;
+  background: #443a3b;
   color: #e0e3d6;
 }
 
@@ -168,7 +168,7 @@ html[data-scene-ready="true"] .weather-controls {
   min-height: 42px;
   margin-top: 7px;
   padding: 7px 10px 0;
-  border-top: 1px solid #40514a;
+  border-top: 1px solid #524647;
   cursor: pointer;
 }
 
