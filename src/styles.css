@@ -155,10 +155,12 @@ html[data-scene-ready="true"] .weather-controls {
 
 .weather-choices button[aria-pressed="true"]::after {
   content: '';
-  width: 4px;
+  width: 7px;
   height: 4px;
-  border-radius: 50%;
-  background: currentColor;
+  margin-top: -3px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
 }
 
 .weather-firefly {
