@@ -153,11 +153,23 @@ html[data-scene-ready="true"] .weather-controls {
   color: #e0e3d6;
 }
 
-.weather-choices button[aria-pressed="true"]::after {
+/* Every choice carries a small ring on the left; the current weather's ring is filled, like a radio set. */
+.weather-choices button {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.weather-choices button::before {
   content: '';
-  width: 4px;
-  height: 4px;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #6f7e78;
   border-radius: 50%;
+}
+
+.weather-choices button[aria-pressed="true"]::before {
+  border-color: currentColor;
   background: currentColor;
 }
 
