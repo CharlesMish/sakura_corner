@@ -153,6 +153,39 @@ html[data-scene-ready="true"] .weather-controls {
   color: #e0e3d6;
 }
 
+/* A quiet Japanese gloss beside each weather. CSS alt text ("/ ''") keeps it out of the accessible name.
+   The panel grows from 166px to 186px so "After rain · 雨上がり" stays on one line. */
+.weather-panel:has(.weather-choices) {
+  width: 186px;
+}
+
+.weather-choices button {
+  white-space: nowrap;
+}
+
+.weather-choices button::before {
+  content: attr(data-gloss) / '';
+  order: 1;
+  margin-left: auto;
+  padding-left: 10px;
+  color: #7f8c86;
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.weather-choices button[aria-pressed="true"]::before {
+  color: #a9b3a9;
+}
+
+/* Reserve the selection dot's slot on every row so the glosses line up. */
+.weather-choices button::after {
+  content: '';
+  order: 2;
+  width: 4px;
+  margin-left: 8px;
+}
+
 .weather-choices button[aria-pressed="true"]::after {
   content: '';
   width: 4px;

@@ -1,8 +1,8 @@
 const WEATHER_CHOICES = [
-  ['rain', 'Rain'],
-  ['wet', 'After rain'],
-  ['clear', 'Clear'],
-  ['snow', 'Snow'],
+  ['rain', 'Rain', '雨'],
+  ['wet', 'After rain', '雨上がり'],
+  ['clear', 'Clear', '晴れ'],
+  ['snow', 'Snow', '雪'],
 ];
 
 // The URL owns weather preferences so bookmarks and browser history agree.
@@ -39,10 +39,11 @@ export function createWeatherControls({ weather }) {
 
   const choices = document.createElement('div');
   choices.className = 'weather-choices';
-  for (const [value, label] of WEATHER_CHOICES) {
+  for (const [value, label, gloss] of WEATHER_CHOICES) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
+    button.dataset.gloss = gloss;
     button.dataset.weatherChoice = value;
     button.setAttribute('aria-pressed', String(weather === value));
     button.addEventListener('click', () => {
