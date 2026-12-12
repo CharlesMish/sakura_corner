@@ -29,31 +29,64 @@ function sleepingCat(snow) {
   // The existing interior is a shallow stage: keep the animal between the
   // warm backing and glass, resting on the existing counter, below the shelf.
   group.scale.set(snow ? 0.94 : 1, 1, LIFE_SPEC.cat.depthScale);
-  const fur = new THREE.MeshBasicMaterial({ color: 0x8e5f3b });
-  const white = new THREE.MeshBasicMaterial({ color: 0xb3a38a });
-  const shade = new THREE.MeshBasicMaterial({ color: 0x503d30 });
-  const tail = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.27, 0.1, 0.02), new THREE.Vector3(-0.22, 0.067, 0.17),
-    new THREE.Vector3(-0.04, 0.047, 0.225), new THREE.Vector3(0.13, 0.05, 0.2),
-    new THREE.Vector3(0.19, 0.082, 0.12),
-  ]);
-  const orange = [ellipsoid([0.255, 0.147, 0.205], [-0.055, 0.15, -0.025]),
-    ellipsoid([0.118, 0.102, 0.11], [0.16, 0.13, 0.12]),
-    new THREE.TubeGeometry(tail, 14, 0.036, 6, false)];
-  for (const [x, tilt] of [[0.087, -0.22], [0.224, 0.2]]) {
-    orange.push(new THREE.ConeGeometry(0.054, 0.11, 3).rotateZ(tilt).translate(x, 0.232, 0.11));
+  const fur = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const white = new THREE.MeshBasicMaterial({ color: 0xe9d3ad });
+  const shade = new THREE.MeshBasicMaterial({ color: 0x402927 });
+  // Painted markings follow the breathing body. All warm tones share one
+  // vertex-colored batch, even for the narrow stripes and pink inner ears.
+  function ginger(geometry, color) {
+    const positions = geometry.attributes.position;
+    const values = new Float32Array(positions.count * 3);
+    const base = new THREE.Color(color);
+    for (let i = 0; i < positions.count; i++) {
+      positions.setY(i, Math.max(0, positions.getY(i)));
+      base.clone().multiplyScalar(0.71 + positions.getY(i) * 1.3).toArray(values, 3 * i);
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(values, 3));
+    return geometry;
+  }
+  function curve(points, width) {
+    const path = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    return new THREE.TubeGeometry(path, 12, width, 5, false);
+  }
+  function marking(x, y, z, w, h, tilt, color) {
+    return ginger(new THREE.ConeGeometry(w, h, 6).rotateZ(tilt).translate(x, y, z), color);
+  }
+  const orange = [
+    ginger(ellipsoid([0.247, 0.142, 0.185], [-0.059, 0.139, -0.025]), 0xbe6c35),
+    ginger(ellipsoid([0.118, 0.1, 0.105], [0.155, 0.127, 0.166]), 0xcd783f),
+    ginger(curve([[-0.264, 0.12, 0.065], [-0.247, 0.069, 0.17], [-0.134, 0.039, 0.194],
+      [-0.015, 0.053, 0.198], [0.077, 0.101, 0.204]], 0.035), 0xa35328),
+  ];
+  for (const [x, tilt] of [[0.084, 0.29], [0.224, -0.26]]) {
+    orange.push(marking(x, 0.217, 0.109, 0.054, 0.126, tilt, 0xc87036),
+      marking(x, 0.223, 0.154, 0.03, 0.069, tilt, 0xe7a07c));
+  }
+  for (const [x, y, angle] of [[-0.211, 0.194, 0.49], [-0.157, 0.219, 0.33],
+    [-0.094, 0.226, 0.22], [-0.031, 0.209, 0.13]]) {
+    orange.push(marking(x, y, 0.111, 0.019, 0.084, Math.PI + angle, 0x934b29));
+  }
+  for (const x of [0.121, 0.154, 0.187]) {
+    orange.push(marking(x, 0.2, 0.244, 0.01, x === 0.154 ? 0.051 : 0.034, Math.PI, 0x984521));
   }
   batch(group, 'Curled ginger body, tucked head, pointed ears and wrapped tail', fur, orange);
   batch(group, 'Soft white chest and tucked white paws', white, [
-    ellipsoid([0.075, 0.068, 0.015], [0.125, 0.07, 0.204]),
-    ellipsoid([0.057, 0.027, 0.047], [0.21, 0.027, 0.19]),
-    ellipsoid([0.048, 0.025, 0.045], [0.125, 0.025, 0.222]),
+    ellipsoid([0.065, 0.033, 0.022], [0.17, 0.092, 0.253]),
+    ellipsoid([0.028, 0.035, 0.015], [0.168, 0.114, 0.263]),
+    ellipsoid([0.057, 0.029, 0.039], [0.21, 0.029, 0.238]),
+    ellipsoid([0.051, 0.027, 0.038], [0.121, 0.027, 0.257]),
+    ellipsoid([0.036, 0.037, 0.019], [0.073, 0.097, 0.246]),
   ]);
-  batch(group, 'Closed eyelids and small nose', shade, [
-    new THREE.BoxGeometry(0.042, 0.008, 0.006).rotateZ(-0.13).translate(0.115, 0.143, 0.221),
-    new THREE.BoxGeometry(0.035, 0.008, 0.006).rotateZ(0.16).translate(0.193, 0.135, 0.227),
-    ellipsoid([0.012, 0.009, 0.005], [0.17, 0.11, 0.233]),
-  ]);
+  const features = [ellipsoid([0.011, 0.008, 0.006], [0.169, 0.107, 0.284])];
+  for (const side of [-1, 1]) {
+    const x = 0.162 + side * 0.045;
+    features.push(curve([[x - 0.02, 0.14, 0.27], [x, 0.133, 0.272], [x + 0.02, 0.14, 0.27]], 0.004));
+    for (const dy of [-0.01, 0.01]) {
+      features.push(new THREE.BoxGeometry(0.054, 0.0025, 0.003)
+        .rotateZ(side * dy * 14).translate(0.166 + side * 0.081, 0.096 + dy, 0.282));
+    }
+  }
+  batch(group, 'Closed eyelids, whiskers and a small nose', shade, features);
   return { group, update(time) { group.scale.y = 1 + Math.sin(time * Math.PI * 2 / 7.8) * 0.012; } };
 }
 

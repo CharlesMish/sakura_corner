@@ -166,17 +166,6 @@ export function createTreeInteraction({ tree, camera, domElement, onTarget }) {
     return payload;
   }
 
-  function handlePointerDown(event) {
-    if (event.isPrimary === false) return;
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    const result = pickFromClient(event.clientX, event.clientY);
-    if (!result) return;
-    event.preventDefault();
-    activateResult(result);
-  }
-
-  domElement.addEventListener('pointerdown', handlePointerDown);
-
   return {
     pickFromNdc,
     pickFromClient,
@@ -185,8 +174,5 @@ export function createTreeInteraction({ tree, camera, domElement, onTarget }) {
       return activateResult(pickFromClient(clientX, clientY));
     },
     getHitCount: () => hits.length,
-    dispose() {
-      domElement.removeEventListener('pointerdown', handlePointerDown);
-    },
   };
 }

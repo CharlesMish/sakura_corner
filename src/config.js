@@ -250,9 +250,8 @@ export const ART_DIRECTION = {
   wetReflections: {
     // Wet ground adds reflected light on top of the existing surfaces (rain and
     // after rain only). Each enabled surface re-renders the scene; updateEvery
-    // re-uses the reflection for N frames, which is safe with the fixed camera.
-    // Lighter build: road.enabled false and/or updateEvery 2.
-    updateEvery: 1,
+    // reuses the texture while stationary. Every camera move forces a redraw.
+    updateEvery: 2,
     ripple: 0.006,
     streak: 0.012,
     puddleScale: 0.8,

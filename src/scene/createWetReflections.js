@@ -111,8 +111,7 @@ function createSurface(name, surface, shared) {
   const sky = ART_DIRECTION.atmosphere.wet;
   material.uniforms.fogRange.value.set(sky.fogNear, sky.fogFar);
 
-  // The camera is a fixed composition, so a reflection can be re-used for a
-  // few frames; only rain, petals and sway change it. update() marks a surface
+  // Reuse reflections only when the camera is still. update() marks a surface
   // due; the hook also fires while the other surface renders its reflection,
   // so nested calls are ignored rather than counted as frames.
   const renderReflection = reflector.onBeforeRender;
@@ -149,8 +148,8 @@ export function createWetReflections() {
   const updateEvery = Math.max(1, Math.round(spec.updateEvery ?? 1));
   let frame = 0;
 
-  function update(elapsed) {
-    const due = frame % updateEvery === 0;
+  function update(elapsed, moved = false) {
+    const due = moved || frame % updateEvery === 0;
     frame += 1;
     for (const surface of surfaces) {
       surface.material.uniforms.time.value = elapsed;

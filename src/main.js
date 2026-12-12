@@ -3,6 +3,7 @@ import './styles.css';
 import { ART_DIRECTION } from './config.js';
 import { createAtmosphericBackground } from './scene/createAtmosphere.js';
 import { createEnvironment } from './scene/createEnvironment.js';
+import { createViewControls } from './interaction/createViewControls.js';
 import { createTreeInteraction } from './interaction/createTreeInteraction.js';
 import { createLighting } from './scene/createLighting.js';
 import { createPetalSystem } from './scene/createPetalSystem.js';
@@ -38,7 +39,7 @@ scene.fog = new THREE.Fog(
 );
 
 const camera = new THREE.PerspectiveCamera(ART_DIRECTION.camera.fieldOfView, 1, 0.1, 120);
-camera.name = 'Fixed composition camera';
+camera.name = 'Street views';
 
 const renderer = new THREE.WebGLRenderer({
   antialias: ART_DIRECTION.render.antialias,
@@ -107,39 +108,19 @@ const interaction = ART_DIRECTION.interaction.enabled
     })
   : null;
 
+const views = createViewControls({
+  camera,
+  canvas: renderer.domElement,
+  reducedMotion,
+  onTap: (x, y) => interaction?.activateAtClient(x, y),
+});
+
 function updateComposition() {
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
   const aspect = width / height;
   const narrow = aspect < ART_DIRECTION.camera.narrowBreakpoint;
-  const ultrawide = aspect > ART_DIRECTION.camera.ultrawideBreakpoint;
-  const useFrameCompletionVariant =
-    !narrow && ART_DIRECTION.camera.useFrameCompletionVariant;
-  const position = narrow
-    ? ART_DIRECTION.camera.narrowPosition
-    : useFrameCompletionVariant
-      ? ART_DIRECTION.camera.frameCompletionPosition
-      : ART_DIRECTION.camera.desktopPosition;
-  const target = narrow
-    ? ART_DIRECTION.camera.narrowTarget
-    : ultrawide
-      ? ART_DIRECTION.camera.ultrawideTarget
-      : useFrameCompletionVariant
-        ? ART_DIRECTION.camera.frameCompletionTarget
-        : ART_DIRECTION.camera.desktopTarget;
-
-  camera.aspect = aspect;
-  const standardFieldOfView = useFrameCompletionVariant
-    ? ART_DIRECTION.camera.frameCompletionFieldOfView
-    : ART_DIRECTION.camera.fieldOfView;
-  camera.fov = narrow
-    ? ART_DIRECTION.camera.narrowFieldOfView
-    : ultrawide
-      ? ART_DIRECTION.camera.ultrawideFieldOfView
-      : standardFieldOfView;
-  camera.position.set(...position);
-  camera.lookAt(...target);
-  camera.updateProjectionMatrix();
+  views.resize(aspect);
 
   const pixelSize = narrow
     ? ART_DIRECTION.render.narrowPixelSize
@@ -160,10 +141,11 @@ function render(timestamp) {
   timer.update(timestamp);
   const delta = Math.min(timer.getDelta(), 0.05);
   const elapsed = timer.getElapsed();
+  const moved = views.update(timestamp);
   environment.update(elapsed);
   lighting.update(elapsed);
   streetLamp?.update(elapsed);
-  wetReflections?.update(elapsed);
+  wetReflections?.update(elapsed, moved);
   const wind = sampleWind(elapsed);
   tree.update(elapsed, wind);
   petalSystem.update(delta, elapsed, wind);
@@ -187,4 +169,4 @@ function render(timestamp) {
 renderer.setAnimationLoop(render);
 THREE.DefaultLoadingManager.itemEnd('scene-initialization');
 
-window.addEventListener('pagehide', () => interaction?.dispose(), { once: true });
+window.addEventListener('pagehide', () => views.dispose(), { once: true });
