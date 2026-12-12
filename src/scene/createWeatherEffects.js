@@ -66,7 +66,9 @@ function createRainStreaks(random, camera) {
       ? ART_DIRECTION.camera.frameCompletionPosition : ART_DIRECTION.camera.desktopPosition;
     const distance = Math.hypot(drop.x - (position?.x ?? fallback[0]), drop.y - (position?.y ?? fallback[1]), drop.z - (position?.z ?? fallback[2]));
     const depth = 1 - THREE.MathUtils.smoothstep(distance, specDepth.nearDistance, specDepth.farDistance);
-    const scale = THREE.MathUtils.lerp(specDepth.farScale, specDepth.nearScale, depth);
+    // Keep a drop crossing the moving lens from filling the picture.
+    const scale = THREE.MathUtils.lerp(specDepth.farScale, specDepth.nearScale, depth)
+      * THREE.MathUtils.smoothstep(distance, 0.8, 5.5);
     matrixHelper.position.set(drop.x, drop.y, drop.z);
     matrixHelper.rotation.set(0, 0, tilt);
     const width = isAccent ? THREE.MathUtils.lerp(...accentSpec.width, (index % 3) / 2) : drop.width;

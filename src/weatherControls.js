@@ -27,7 +27,11 @@ export function createWeatherControls({ weather }) {
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-haspopup', 'dialog');
   toggle.title = 'Change weather';
-  toggle.innerHTML = '<span class="weather-dot" aria-hidden="true"></span>';
+  toggle.innerHTML = `
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M6 16a4 4 0 0 1 0-8 6 6 0 0 1 11.6 1A3.6 3.6 0 0 1 18 16H6Z"/>
+      <path d="m8 19-.6 1.2M12 19l-.6 1.2M16 19l-.6 1.2"/>
+    </svg><span class="weather-dot" aria-hidden="true"></span>`;
 
   const panel = document.createElement('div');
   panel.id = 'weather-panel';

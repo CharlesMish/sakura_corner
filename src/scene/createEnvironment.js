@@ -14,6 +14,7 @@ import { createRainContact } from './createRainContact.js';
 import { createStreetWear } from './createStreetWear.js';
 import { createNeighborhoodLife } from './createNeighborhoodLife.js';
 import { addShopEverydayDetails } from './createEverydayDetails.js';
+import { addCloseDetails } from './addCloseDetails.js';
 import { createRoofWeatherDetails } from './createRoofWeatherDetails.js';
 
 const { palette } = ART_DIRECTION;
@@ -666,17 +667,6 @@ export function createEnvironment() {
     box('Wall utility conduit', [0.065, 1.78, 0.07], [5.97, 1.32, -1.43], surfaces.metal),
     createRightWallDetails(surfaces),
   );
-  if (weatherIsWet()) {
-    [
-      box('Warm glass rain streak left', [0.035, 0.82, 0.02], [2.58, 1.62, -1.4], surfaces.windowDark),
-      box('Warm glass rain streak right', [0.028, 0.54, 0.02], [3.08, 1.38, -1.4], surfaces.windowDark),
-      box('Cool glass rain streak', [0.03, 0.7, 0.02], [4.18, 1.55, -1.4], surfaces.windowDark),
-      box('Door glass rain streak', [0.028, 0.62, 0.02], [5.18, 1.72, -1.5], surfaces.windowDark),
-    ].forEach((streak) => {
-      streak.castShadow = false;
-      building.add(streak);
-    });
-  }
   building.traverse(object => {
     // Transparent box glass must not cast an opaque box shadow into its recess.
     if (object.material === surfaces.window) {
@@ -684,6 +674,15 @@ export function createEnvironment() {
       object.receiveShadow = false;
     }
   });
+  if (!weatherIsWet()) {
+    const pane = building.getObjectByName('Warm window glass');
+    pane.material = surfaces.window.clone();
+    pane.material.opacity = 0.33;
+    pane.material.roughness = 0.47;
+    pane.material.depthWrite = false;
+  }
+  const bicycle = createTuckedBicycle(surfaces);
+  addCloseDetails(building, bicycle);
   addShopEverydayDetails(building);
   building.add(createRoofWeatherDetails({ roofMaterial: surfaces.plasterRoof, snow: getWeatherMode() === 'snow' }));
   world.add(building);
@@ -718,7 +717,7 @@ export function createEnvironment() {
     createLeftBackgroundExtension({ surfaces }),
     createRightBackgroundExtension({ surfaces }),
     lowWall,
-    createTuckedBicycle(surfaces),
+    bicycle,
     createUtilityFraming(surfaces),
     weeds.mesh,
   );
