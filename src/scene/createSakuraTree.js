@@ -12,27 +12,40 @@ const matrixHelper = new THREE.Object3D();
 const detailNormal = new THREE.Vector3(0, 0, 1);
 
 function createReadableBlossomGeometry() {
-  const shape = new THREE.Shape();
-  const segments = 40;
-
-  for (let index = 0; index < segments; index += 1) {
-    const angle = (index / segments) * Math.PI * 2 + Math.PI * 0.5;
-    // Five broad lobes read as a blossom after the low-resolution render compresses them.
-    const radius = 0.73 + Math.cos(angle * 5) * 0.2;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    if (index === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
+  // A shallow cup with five notched petals, a warm throat and lighter rims.
+  // The two rings share vertices across petals, retaining the 40-triangle budget.
+  const positions = [0, 0, 0.034];
+  const colors = [1.12, 0.74, 0.28];
+  const indices = [];
+  const step = 2 * Math.PI / 5;
+  const outer = [
+    [-0.5, 0.42], [-0.34, 0.78], [-0.15, 0.95], [0, 0.84], [0.15, 0.95], [0.34, 0.78],
+  ];
+  function vertex(angle, radius, height) {
+    positions.push(Math.cos(angle) * radius, Math.sin(angle) * radius, height);
   }
-  shape.closePath();
-
-  const geometry = new THREE.ShapeGeometry(shape);
-  const positions = geometry.getAttribute('position');
-  for (let index = 0; index < positions.count; index += 1) {
-    const radius = Math.hypot(positions.getX(index), positions.getY(index));
-    positions.setZ(index, Math.max(0, 1 - radius) * 0.08);
+  for (let i = 0; i < 5; i++) {
+    vertex((i - 0.5) * step, 0.135, 0);
+    colors.push(0.72, 0.26, 0.42);
   }
-  positions.needsUpdate = true;
+  for (let i = 0; i < 5; i++) {
+    const root = 1 + i;
+    const adjacent = 1 + (i + 1) % 5;
+    const start = 6 + i * outer.length;
+    const end = 6 + ((i + 1) % 5) * outer.length;
+    for (const [angle, radius] of outer) {
+      vertex((i + angle) * step, radius, radius * 0.08 + Math.abs(angle) * 0.07);
+      colors.push(1.15, 1.16, 1.14);
+    }
+    indices.push(0, root, adjacent, root, start + 3, adjacent);
+    for (let k = 0; k < outer.length; k++) {
+      indices.push(k < 3 ? root : adjacent, start + k, k === 5 ? end : start + k + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -690,6 +703,9 @@ export function createSakuraTree() {
     shade: material(palette.blossomShade, { side: THREE.DoubleSide, roughness: 0.82 }),
   };
 
+  for (const surfaces of [blossomSurfaces, readableBlossomSurfaces]) {
+    for (const surface of Object.values(surfaces)) surface.vertexColors = true;
+  }
   if (weatherIsWet()) {
     const spec = ART_DIRECTION.weather.blossoms;
     for (const surfaces of [blossomSurfaces, readableBlossomSurfaces]) {

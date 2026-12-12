@@ -66,9 +66,10 @@ export function createSnowfall({ camera, environment, tree, random = Math.random
     helper.position.copy(flake.position);
     helper.quaternion.copy(facing);
     helper.rotateZ(flake.roll + Math.sin(elapsed * 0.22 + flake.phase) * 0.15);
-    // Fixed world size and a short foreground range prevent large near-camera
-    // flakes; ordinary blending avoids new glints from the shop lighting.
-    helper.scale.set(flake.radius, flake.radius * 0.82, flake.radius);
+    // The camera can now approach the glass through the flurry.
+    const size = flake.radius * (camera
+      ? THREE.MathUtils.smoothstep(camera.position.distanceTo(flake.position), 0.5, 4) : 1);
+    helper.scale.set(size, size * 0.82, size);
     helper.updateMatrix();
     mesh.setMatrixAt(index, helper.matrix);
   }
