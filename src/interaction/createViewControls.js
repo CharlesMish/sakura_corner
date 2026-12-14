@@ -45,6 +45,7 @@ export function createViewControls({ camera, canvas, reducedMotion, onTap }) {
   document.body.append(nav);
   function display() {
     label.textContent = VIEWS[selected].label;
+    nav.style.setProperty('--view-index', selected);
     toggle.title = 'Choose a view · Drag sideways to explore';
     back.setAttribute('aria-disabled', String(selected === 0));
     next.setAttribute('aria-disabled', String(selected === last));

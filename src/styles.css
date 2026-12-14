@@ -254,6 +254,22 @@ canvas.dragging { cursor: grabbing; }
 }
 
 .view-name svg { width: 11px; }
+/* Five quiet position pips under the view name: where this frame sits between Side lane and Window. */
+.view-controls > button.view-name { position: relative; }
+.view-controls > button.view-name::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 30px;
+  height: 4px;
+  margin-left: -15px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #f1c2ab 1.6px, transparent 2px) calc(var(--view-index, 2) * 6px) 0 / 6px 4px no-repeat,
+    radial-gradient(circle, #e3e1cf59 1.1px, transparent 1.5px) 0 0 / 6px 4px repeat-x;
+}
+.view-controls > button.view-name { padding-bottom: 5px; }
 .view-name[aria-expanded="true"] svg { transform: rotate(180deg); }
 .view-controls button:focus-visible { outline: 2px solid #f5d1bb; outline-offset: 2px; }
 .view-controls > button:not([aria-disabled="true"]):hover,
