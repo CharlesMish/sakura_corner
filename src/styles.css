@@ -254,6 +254,20 @@ canvas.dragging { cursor: grabbing; }
 }
 
 .view-name svg { width: 11px; }
+/* Hairline dividers between the arrows and the view name, so the pill reads as three keys. */
+.view-controls > button.view-name { position: relative; }
+.view-controls > button.view-name::before,
+.view-controls > button.view-name::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  bottom: 13px;
+  width: 1px;
+  background: #ebe6d82e;
+  pointer-events: none;
+}
+.view-controls > button.view-name::before { left: 0; }
+.view-controls > button.view-name::after { right: 0; }
 .view-name[aria-expanded="true"] svg { transform: rotate(180deg); }
 .view-controls button:focus-visible { outline: 2px solid #f5d1bb; outline-offset: 2px; }
 .view-controls > button:not([aria-disabled="true"]):hover,
