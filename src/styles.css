@@ -266,3 +266,12 @@ canvas.dragging { cursor: grabbing; }
   font-size: 12px;
   color: #bcc9bd;
 }
+
+/* curator 2026-12-28: quiet prev/next arrows so the active view name leads */
+.view-controls > button:not(.view-name) {
+  color: rgba(227, 225, 207, 0.7);
+}
+.view-controls > button.view-name {
+  color: #f4efe2;
+  letter-spacing: 0.04em;
+}
